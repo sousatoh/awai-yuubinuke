@@ -108,7 +108,7 @@ const paintHome=()=>{
   if(!cur){$('hint').textContent='まだ便りは届いていません';$('sub').textContent='届いたら、ここに入ります';$('env').classList.add('read');return}
   const read=store.get('read')===cur.date;
   $('env').classList.toggle('read',read);
-  $('hint').textContent=read?'今週の便りは、ひらきました':'ひとつ、届いています';
+  $('hint').textContent=read?'今週の便りは、ひらきました':'おたよりが届いています';
   $('sub').textContent=read?'もう一度ひらくこともできます':(cur.when?`${cur.when}の便り`:'');
   $('toDrawer').hidden=!past.length;
 };
