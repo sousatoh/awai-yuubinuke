@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>あわいの郵便受け</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="郵便受け">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F7F3EC">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F3EC;--ink:#3E3A35;--sub:#857D72;--line:#DDD5C8;--env:#FBF8F2;--sun:#D9A27C;--sky:#A9BCC8}
+@media (prefers-color-scheme:dark){:root{--paper:#22201E;--ink:#E8E2D8;--sub:#A39A8E;--line:#3A3632;--env:#2C2926}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.9 "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;overflow:hidden}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 48px) 28px calc(env(safe-area-inset-bottom) + 28px);opacity:0;pointer-events:none;transition:opacity 1.2s ease;max-width:520px;margin:0 auto}
+.scr.on{opacity:1;pointer-events:auto}
+.mark{width:54px}
+.name{letter-spacing:.3em;font-size:13px;color:var(--sub);margin-top:6px}
+.box{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.env{width:210px;aspect-ratio:1.5;background:var(--env);border:1px solid var(--line);border-radius:4px;position:relative;cursor:pointer;box-shadow:0 14px 30px -18px rgba(60,50,40,.5);animation:breathe 6s ease-in-out infinite}
+.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,var(--line) 50%,transparent 50.5%),linear-gradient(to bottom left,transparent 49.5%,var(--line) 50%,transparent 50.5%);background-size:100% 62%;background-repeat:no-repeat}
+.env.read{animation:none;opacity:.7}
+.seal{position:absolute;left:50%;top:62%;translate:-50% -50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 40%,var(--sun),#C08560)}
+.env.read .seal{display:none}
+@keyframes breathe{50%{translate:0 -4px}}
+.hint{font-size:15px}
+.small{font-size:13px;color:var(--sub);line-height:1.8}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:10px 26px;min-height:44px;cursor:pointer}
+button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.link{border:0;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:4px;padding:8px}
+#letter{padding:0 0 calc(env(safe-area-inset-bottom) + 28px);overflow-y:auto;justify-content:flex-start}
+.photo{width:100%;aspect-ratio:1/1.05;background-size:cover!important;background-position:center!important;display:block;flex:none;background:linear-gradient(120deg,#EBD9CB,#E7ECE8 60%,#DCE4EA)}
+.when{font-size:12px;color:var(--sub);letter-spacing:.2em;margin:26px 0 0}
+.q{font-size:22px;line-height:1.75;font-weight:600;text-align:center;padding:10px 30px 0;margin:0}
+.note{font-size:14px;color:var(--sub);text-align:center;padding:14px 34px 0;margin:0}
+.stay{font-size:12px;color:var(--sub);margin:26px 0 14px}
+#drawer{overflow-y:auto}
+.drw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;margin-top:28px}
+.drw button{border-radius:6px;padding:0;overflow:hidden;aspect-ratio:1;border:1px solid var(--line);width:100%;display:block;background:linear-gradient(120deg,#EBD9CB,#E7ECE8 60%,#DCE4EA)}
+.drw img{width:100%;height:100%;object-fit:cover;display:block}
+.drw small{display:block;font-size:11px;color:var(--sub);text-align:center;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.scr{transition:none}.env{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="22" x2="100"><stop stop-color="#D9A27C"/><stop offset="1" stop-color="#D9A27C" stop-opacity=".25"/></linearGradient><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="178" x2="100"><stop stop-color="#A9BCC8"/><stop offset="1" stop-color="#A9BCC8" stop-opacity=".25"/></linearGradient><mask id="mL" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><circle cx="124" cy="100" r="58"/></mask><mask id="mR" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><circle cx="76" cy="100" r="58"/></mask><g id="m"><circle cx="76" cy="100" r="54" fill="url(#a)" mask="url(#mL)"/><circle cx="124" cy="100" r="54" fill="url(#b)" mask="url(#mR)"/></g></defs></svg>
+
+<section class="scr on" id="home">
+  <svg class="mark" viewBox="18 42 164 116" aria-label="awai"><use href="#m"/></svg>
+  <div class="name">あわいの郵便受け</div>
+  <div class="box">
+    <div class="env" id="env" role="button" tabindex="0" aria-label="便りをひらく"><span class="seal"></span></div>
+    <div class="hint" id="hint">&nbsp;</div>
+    <div class="small" id="sub">&nbsp;</div>
+  </div>
+  <button class="link" id="toDrawer" hidden>これまでの便り</button>
+</section>
+
+<section class="scr" id="letter">
+  <div class="photo" id="ph" role="img" aria-label="便りの写真"></div>
+  <p class="when" id="when"></p>
+  <p class="q" id="q"></p>
+  <p class="note" id="note"></p>
+  <p class="stay" id="stay"></p>
+  <button id="close">そっと閉じる</button>
+</section>
+
+<section class="scr" id="after">
+  <div class="box">
+    <svg class="mark" viewBox="18 42 164 116" aria-hidden="true"><use href="#m"/></svg>
+    <div class="hint">問いは、しばらく<br>持ち歩いてみてください。</div>
+    <div class="small">画面を閉じて、ひといき。<br>次の便りは、また来週ここに届きます。</div>
+  </div>
+  <button class="link" id="back1">郵便受けにもどる</button>
+</section>
+
+<section class="scr" id="drawer">
+  <div class="name">これまでの便り</div>
+  <div class="drw" id="drw"></div>
+  <p class="small" style="margin-top:auto;padding-top:24px;text-align:center">流れていかないように、<br>届いた便りは引き出しにしまわれます。</p>
+  <button class="link" id="back2">郵便受けにもどる</button>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+const md=s=>{const [,m,d]=s.split('-');return `${+m}月${+d}日`};
+const prevDay=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d-1);return `${t.getMonth()+1}月${t.getDate()}日`};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let cur=null,past=[];
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='letter')$('letter').scrollTop=0};
+const open=(l,isCur)=>{
+  $('ph').style.background=l.img?`url("${encodeURI(l.img)}")`:'';
+  $('when').textContent=l.when||'';$('q').textContent=l.q;$('note').textContent=l.note||'';
+  $('stay').textContent=isCur?(l.until?`この便りは ${l.until}まで、ここにあります`:'次の便りが届くまで、ここにあります'):`${md(l.date)}の便り`;
+  if(isCur){store.set('read',l.date);paintHome()}
+  show('letter');
+};
+const paintHome=()=>{
+  if(!cur){$('hint').textContent='まだ便りは届いていません';$('sub').textContent='届いたら、ここに入ります';$('env').classList.add('read');return}
+  const read=store.get('read')===cur.date;
+  $('env').classList.toggle('read',read);
+  $('hint').textContent=read?'今週の便りは、ひらきました':'ひとつ、届いています';
+  $('sub').textContent=read?'もう一度ひらくこともできます':(cur.when?`${cur.when}の便り`:'');
+  $('toDrawer').hidden=!past.length;
+};
+fetch('letters.json',{cache:'no-store'}).then(r=>r.json()).then(all=>{
+  const list=all.filter(l=>l.date<=today).sort((a,b)=>a.date<b.date?1:-1);
+  const next=all.filter(l=>l.date>today).sort((a,b)=>a.date<b.date?-1:1)[0];
+  cur=list[0]||null;past=list.slice(1);
+  if(cur&&next)cur.until=prevDay(next.date);
+  $('drw').innerHTML=past.map((l,i)=>`<div><button data-i="${i}" aria-label="${md(l.date)}の便り">${l.img?`<img src="${encodeURI(l.img)}" alt="" loading="lazy">`:''}</button><small></small></div>`).join('');
+  $('drw').querySelectorAll('small').forEach((s,i)=>s.textContent=past[i].when||md(past[i].date));
+  paintHome();
+}).catch(()=>{$('hint').textContent='便りを受け取れませんでした';$('sub').textContent='つながるところで、もう一度ひらいてください'});
+const openCur=()=>cur&&open(cur,true);
+$('env').addEventListener('click',openCur);
+$('env').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCur()}});
+$('close').addEventListener('click',()=>show('after'));
+$('back1').addEventListener('click',()=>show('home'));
+$('back2').addEventListener('click',()=>show('home'));
+$('toDrawer').addEventListener('click',()=>show('drawer'));
+$('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(past[+b.dataset.i],false)});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
