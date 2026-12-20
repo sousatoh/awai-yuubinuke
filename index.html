@@ -29,6 +29,11 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.9 "Zen Old Mi
 .env.read{animation:none;opacity:.7}
 .seal{position:absolute;left:50%;top:62%;translate:-50% -50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 40%,var(--sun),#C08560)}
 .env.read .seal{display:none}
+
+.env.bday{background:linear-gradient(135deg,#F6E6D8,#E9EEF1)}
+.env.bday .seal{background:radial-gradient(circle at 40% 40%,#E9C3A3,#D9A27C 55%,#A9BCC8)}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--env);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.pick{display:flex;gap:10px;align-items:center;justify-content:center}
 @keyframes breathe{50%{translate:0 -4px}}
 .hint{font-size:15px}
 .small{font-size:13px;color:var(--sub);line-height:1.8}
@@ -60,7 +65,7 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
     <div class="hint" id="hint">&nbsp;</div>
     <div class="small" id="sub">&nbsp;</div>
   </div>
-  <button class="link" id="toDrawer" hidden>これまでの便り</button>
+  <button class="link" id="toDrawer">これまでの便り</button>
 </section>
 
 <section class="scr" id="letter">
@@ -84,8 +89,22 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
 <section class="scr" id="drawer">
   <div class="name">これまでの便り</div>
   <div class="drw" id="drw"></div>
+  <p class="small" id="empty" hidden style="margin-top:28px">まだ、しまわれた便りはありません。</p>
   <p class="small" style="margin-top:auto;padding-top:24px;text-align:center">流れていかないように、<br>届いた便りは引き出しにしまわれます。</p>
+  <button class="link" id="toBd">お誕生日の設定</button>
   <button class="link" id="back2">郵便受けにもどる</button>
+</section>
+
+<section class="scr" id="bd">
+  <svg class="mark" viewBox="18 42 164 116" aria-hidden="true"><use href="#m"/></svg>
+  <div class="box">
+    <div class="hint">お誕生日を、そっと教えてください</div>
+    <div class="small">その日に、特別な便りが届きます。</div>
+    <div class="pick"><select id="bm" aria-label="月"></select><span>月</span><select id="bdd" aria-label="日"></select><span>日</span></div>
+    <button id="bdSave">入れる</button>
+    <div class="small">このスマホの中だけに残り、<br>どこにも送られません。</div>
+  </div>
+  <button class="link" id="bdSkip">いまはしない</button>
 </section>
 
 <script>
@@ -95,33 +114,42 @@ const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMo
 const md=s=>{const [,m,d]=s.split('-');return `${+m}月${+d}日`};
 const prevDay=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d-1);return `${t.getMonth()+1}月${t.getDate()}日`};
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let cur=null,past=[];
+let cur=null,past=[],bdl=null,bdOn=false;
+const yr=String(new Date().getFullYear());
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const bdToday=()=>{const b=store.get('bday');if(!b)return false;let t=today.slice(5);if(b==='02-29'&&!isLeap(+yr)&&t==='02-28')return true;return b===t};
+const season=m=>m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter';
 const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='letter')$('letter').scrollTop=0};
 const open=(l,isCur)=>{
   $('ph').style.background=l.img?`url("${encodeURI(l.img)}")`:'';
   $('when').textContent=l.when||'';$('q').textContent=l.q;$('note').textContent=l.note||'';
-  $('stay').textContent=isCur?(l.until?`この便りは ${l.until}まで、ここにあります`:'次の便りが届くまで、ここにあります'):`${md(l.date)}の便り`;
-  if(isCur){store.set('read',l.date);paintHome()}
+  $('stay').textContent=isCur==='bd'?'今日だけ、ここに届いている便りです':isCur?(l.until?`この便りは ${l.until}まで、ここにあります`:'次の便りが届くまで、ここにあります'):`${md(l.date)}の便り`;
+  if(isCur==='bd'){store.set('bdread',yr);paintHome()}else if(isCur){store.set('read',l.date);paintHome()}
   show('letter');
 };
 const paintHome=()=>{
+  const b=bdl&&bdOn&&(location.hash==='#bday'||store.get('bdread')!==yr);
+  $('env').classList.toggle('bday',!!b);
+  if(b){$('env').classList.remove('read');$('hint').textContent='お誕生日の便りが届いています';$('sub').textContent='おめでとうございます';return}
   if(!cur){$('hint').textContent='まだ便りは届いていません';$('sub').textContent='届いたら、ここに入ります';$('env').classList.add('read');return}
   const read=store.get('read')===cur.date;
   $('env').classList.toggle('read',read);
   $('hint').textContent=read?'今週の便りは、ひらきました':'おたよりが届いています';
   $('sub').textContent=read?'もう一度ひらくこともできます':(cur.when?`${cur.when}の便り`:'');
-  $('toDrawer').hidden=!past.length;
 };
-fetch('letters.json',{cache:'no-store'}).then(r=>r.json()).then(all=>{
+const loadBd=()=>{bdOn=location.hash==='#bday'||bdToday();if(!bdOn){bdl=null;return Promise.resolve()}
+  return fetch('birthday.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{const m=location.hash==='#bday'&&!store.get('bday')?new Date().getMonth()+1:+store.get('bday').slice(0,2);bdl=j[season(m)]||j.default}).catch(()=>{bdl=null})};
+fetch('letters.json',{cache:'no-store'}).then(r=>r.json()).then(all=>loadBd().then(()=>all)).then(all=>{
   const list=all.filter(l=>l.date<=today).sort((a,b)=>a.date<b.date?1:-1);
   const next=all.filter(l=>l.date>today).sort((a,b)=>a.date<b.date?-1:1)[0];
   cur=list[0]||null;past=list.slice(1);
   if(cur&&next)cur.until=prevDay(next.date);
   $('drw').innerHTML=past.map((l,i)=>`<div><button data-i="${i}" aria-label="${md(l.date)}の便り">${l.img?`<img src="${encodeURI(l.img)}" alt="" loading="lazy">`:''}</button><small></small></div>`).join('');
+  $('empty').hidden=!!past.length;
   $('drw').querySelectorAll('small').forEach((s,i)=>s.textContent=past[i].when||md(past[i].date));
   paintHome();
 }).catch(()=>{$('hint').textContent='便りを受け取れませんでした';$('sub').textContent='つながるところで、もう一度ひらいてください'});
-const openCur=()=>cur&&open(cur,true);
+const openCur=()=>{if($('env').classList.contains('bday'))return open(bdl,'bd');cur&&open(cur,true)};
 $('env').addEventListener('click',openCur);
 $('env').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCur()}});
 $('close').addEventListener('click',()=>show('after'));
@@ -129,6 +157,13 @@ $('back1').addEventListener('click',()=>show('home'));
 $('back2').addEventListener('click',()=>show('home'));
 $('toDrawer').addEventListener('click',()=>show('drawer'));
 $('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(past[+b.dataset.i],false)});
+$('bm').innerHTML=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('');
+$('bdd').innerHTML=Array.from({length:31},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('');
+const openBd=()=>{const b=store.get('bday');if(b){$('bm').value=b.slice(0,2);$('bdd').value=b.slice(3)}show('bd')};
+$('toBd').addEventListener('click',openBd);
+$('bdSave').addEventListener('click',()=>{store.set('bday',`${$('bm').value}-${$('bdd').value}`);store.set('bdAsked','1');loadBd().then(paintHome);show('home')});
+$('bdSkip').addEventListener('click',()=>{store.set('bdAsked','1');show('home')});
+if(!store.get('bdAsked')&&location.hash!=='#bday')setTimeout(()=>show('bd'),400);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

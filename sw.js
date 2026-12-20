@@ -1,4 +1,4 @@
-const C='yuubinuke-v1';
+const C='yuubinuke-v2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png'])));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // 便りは常に新しいものを取りにいき、つながらないときだけ手元の控えを使う
