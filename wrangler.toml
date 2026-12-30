@@ -2,10 +2,13 @@
 name = "awai-yuubinuke"
 main = "worker/index.mjs"
 compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
 
-# 届け先とお知らせ用の鍵をしまう場所（はじめて置くときに自動でつくられる）
+# 届け先とお知らせ用の鍵をしまう場所
 [[kv_namespaces]]
 binding = "TODOKE"
+id = "c4b5d484d8964c4eb8cf3c4a721e56e8"
 
 # 毎朝8時から8時55分まで（日本時間）、5分おきに少しずつ送る。節気でない日は何もしない
 [triggers]
