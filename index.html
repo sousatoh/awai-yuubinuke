@@ -131,7 +131,7 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
   <ol>
     <li>画面の下の「…」から「共有」へ<span class="small">「…」がないときは、共有の印<svg viewBox="0 0 17 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5H2.5v11h12v-11h-3M8.5 12.5V1.5M5 5l3.5-3.5L12 5"/></svg>を</span></li>
     <li>「ホーム画面に追加」をえらぶ<span class="small">見あたらないときは「その他」の中に</span></li>
-    <li>「追加」を押す</li>
+    <li>「追加」を押す<span class="small">「Webアプリとして開く」が出たら、オンのままに</span></li>
   </ol>
   <h3>Android<small>Chromeで</small></h3>
   <ol>
@@ -149,7 +149,7 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
     <div class="hint" id="shHint"></div>
     <div class="small" id="shSub"></div>
     <button id="shBtn">受け取る</button>
-    <div class="small">お名前やメールアドレスは要りません。<br>いつでも、ここでとめられます。</div>
+    <div class="small" id="shMemo">お名前やメールアドレスは要りません。<br>いつでも、ここでとめられます。</div>
   </div>
   <button class="link" id="back4">郵便受けにもどる</button>
 </section>
@@ -235,6 +235,15 @@ if(PUSH.url){
   const join=async()=>{const r=await reg;const k=Uint8Array.from(atob(PUSH.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});await tell('POST',s.endpoint);store.set('push',s.endpoint)};
   const state=()=>Notification.permission==='denied'?'ng':store.get('push')?'on':'off';
+  if(!can){ // iPhoneのSafariなど、ここでは受け取れないとき。黙って隠さず、受け取り方を伝える
+    const home=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+    $('toShirase').hidden=false;$('shMemo').hidden=true;
+    $('shHint').innerHTML='おたよりが届いたら、<br>そっとお知らせします';
+    $('shSub').innerHTML=home?'iPhoneは、iOS 16.4以降にすると<br>お知らせを受け取れます。':'お知らせは、ホーム画面に置いた<br>郵便受けから受け取れます。<br>置いたアイコンからひらいて、<br>もう一度ここを押してください。';
+    $('shBtn').textContent='ホーム画面に置く方法';$('shBtn').hidden=!!home;
+    $('shBtn').addEventListener('click',()=>{$('oku').scrollTop=0;show('oku')});
+    $('toShirase').addEventListener('click',()=>show('shirase'));
+  }
   if(can){
     $('toShirase').hidden=false;paint(state());
     $('toShirase').addEventListener('click',()=>{paint(state());show('shirase')});
