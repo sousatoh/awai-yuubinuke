@@ -1,0 +1,12 @@
+# 節気の朝にお知らせを送る、小さな仕組み（Cloudflare Workers）
+name = "awai-yuubinuke"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-01"
+
+# 届け先とお知らせ用の鍵をしまう場所（はじめて置くときに自動でつくられる）
+[[kv_namespaces]]
+binding = "TODOKE"
+
+# 毎朝8時から8時55分まで（日本時間）、5分おきに少しずつ送る。節気でない日は何もしない
+[triggers]
+crons = ["*/5 23 * * *"]

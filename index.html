@@ -42,6 +42,15 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
 .link{border:0;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:4px;padding:8px}
 #letter{padding:0 0 calc(env(safe-area-inset-bottom) + 28px);overflow-y:auto;justify-content:flex-start}
 .photo{width:100%;aspect-ratio:1/1.05;background-size:cover!important;background-position:center!important;display:block;flex:none;background:linear-gradient(120deg,#EBD9CB,#E7ECE8 60%,#DCE4EA)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+@media (display-mode:standalone){.oku{display:none}}
+#oku{overflow-y:auto;text-align:center}
+#oku h3{font-size:16px;font-weight:400;letter-spacing:.12em;margin:34px 0 8px}
+#oku h3 small{font-size:12px;color:var(--sub);margin-left:.8em}
+#oku ol{list-style:none;margin:0;padding:0;font-size:15px}
+#oku li+li{margin-top:8px}
+#oku li .small{display:block}
+#oku li svg{width:14px;height:17px;vertical-align:-3px;margin:0 .25em}
 .when{font-size:12px;color:var(--sub);letter-spacing:.2em;margin:26px 0 0}
 .q{font-size:22px;line-height:1.75;font-weight:600;text-align:center;padding:10px 30px 0;margin:0}
 .note{font-size:14px;color:var(--sub);text-align:center;padding:14px 34px 0;margin:0}
@@ -68,7 +77,11 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
     <div class="small" id="sub">&nbsp;</div>
   </div>
   <button class="link" id="toDrawer" hidden>これまでの便り</button>
-  <button class="link" id="toBd">お誕生日の設定</button>
+  <div class="links">
+    <button class="link" id="toShirase" hidden>お知らせを受け取る</button>
+    <button class="link oku" data-oku>ホーム画面に置く</button>
+    <button class="link" id="toBd">お誕生日の設定</button>
+  </div>
 </section>
 
 <section class="scr" id="letter">
@@ -86,6 +99,7 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
     <div class="hint">問いは、しばらく<br>持ち歩いてみてください。</div>
     <div class="small">画面を閉じて、ひといき。<br>次の便りは、<span id="nextWhen">次の節気に</span>ここに届きます。</div>
   </div>
+  <button class="link oku" data-oku>スマホのホーム画面に置く</button>
   <button class="link" id="back1">郵便受けにもどる</button>
 </section>
 
@@ -109,7 +123,40 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
   <button class="link" id="bdSkip">いまはしない</button>
 </section>
 
+<section class="scr" id="oku">
+  <div class="name">ホーム画面に置く</div>
+  <p class="small" style="margin:22px 0 0">スマホのホーム画面に置いておくと、<br>アプリのように、そっとひらけます。</p>
+  <p class="small" id="okuShirase" hidden style="margin:0">iPhoneでは、置いた郵便受けからひらくと、<br>おたよりのお知らせも受け取れます。</p>
+  <h3>iPhone<small>Safariで</small></h3>
+  <ol>
+    <li>画面の下の「…」から「共有」へ<span class="small">「…」がないときは、共有の印<svg viewBox="0 0 17 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5H2.5v11h12v-11h-3M8.5 12.5V1.5M5 5l3.5-3.5L12 5"/></svg>を</span></li>
+    <li>「ホーム画面に追加」をえらぶ<span class="small">見あたらないときは「その他」の中に</span></li>
+    <li>「追加」を押す</li>
+  </ol>
+  <h3>Android<small>Chromeで</small></h3>
+  <ol>
+    <li>画面の右上の「︙」をひらく</li>
+    <li>「ホーム画面に追加」をえらぶ<span class="small">「インストール」と出ることもあります</span></li>
+    <li>「追加」か「インストール」を押す</li>
+  </ol>
+  <p class="small" style="margin:30px 0 18px">LINEやInstagramの中でひらいているときは、<br>先にSafariやChromeでひらきなおしてください。</p>
+  <button class="link" id="back3" style="margin-top:auto">郵便受けにもどる</button>
+</section>
+
+<section class="scr" id="shirase">
+  <svg class="mark" viewBox="18 42 164 116" aria-hidden="true"><use href="#m"/></svg>
+  <div class="box">
+    <div class="hint" id="shHint"></div>
+    <div class="small" id="shSub"></div>
+    <button id="shBtn">受け取る</button>
+    <div class="small">お名前やメールアドレスは要りません。<br>いつでも、ここでとめられます。</div>
+  </div>
+  <button class="link" id="back4">郵便受けにもどる</button>
+</section>
+
 <script>
+// お知らせを送る仕組みの場所と鍵。空のあいだは、お知らせのボタンは出ない
+const PUSH={url:'',key:''};
 {
 const $=i=>document.getElementById(i);
 const today=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
@@ -159,6 +206,9 @@ $('env').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preve
 $('close').addEventListener('click',()=>show('after'));
 $('back1').addEventListener('click',()=>show('home'));
 $('back2').addEventListener('click',()=>show('home'));
+document.querySelectorAll('[data-oku]').forEach(b=>b.addEventListener('click',()=>{$('oku').scrollTop=0;show('oku')}));
+$('back3').addEventListener('click',()=>show('home'));
+$('back4').addEventListener('click',()=>show('home'));
 $('toDrawer').addEventListener('click',()=>show('drawer'));
 $('drw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(past[+b.dataset.i],false)});
 $('bm').innerHTML=Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('');
@@ -168,7 +218,42 @@ $('toBd').addEventListener('click',openBd);
 $('bdSave').addEventListener('click',()=>{store.set('bday',`${$('bm').value}-${$('bdd').value}`);store.set('bdAsked','1');loadBd().then(paintHome);show('home')});
 $('bdSkip').addEventListener('click',()=>{store.set('bdAsked','1');show('home')});
 if(!store.get('bdAsked')&&location.hash!=='#bday')setTimeout(()=>show('bd'),400);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const reg='serviceWorker' in navigator?navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+navigator.clearAppBadge?.().catch(()=>{});
+// お知らせ
+if(PUSH.url){
+  $('okuShirase').hidden=false;
+  const can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const tell=(m,ep)=>fetch(PUSH.url+'/todoke',{method:m,headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:ep})}).then(r=>{if(!r.ok)throw 0});
+  const paint=(st,sub)=>{ // on 受け取っている／off まだ／ng 端末でとめられている
+    $('shHint').innerHTML=st==='on'?'お知らせを受け取っています':'おたよりが届いたら、<br>そっとお知らせします';
+    $('shSub').innerHTML=sub||(st==='ng'?'スマホの設定で、郵便受けの通知がとめられています。<br>設定の「通知」から、許可に変えてください。':'節気の日の朝に、一度だけ。');
+    $('shBtn').textContent=st==='on'?'とめる':'受け取る';$('shBtn').hidden=st==='ng';$('shBtn').disabled=false;
+    $('toShirase').textContent=st==='on'?'お知らせの設定':'お知らせを受け取る';
+  };
+  const getSub=async()=>{const r=await reg;return r&&r.pushManager.getSubscription()};
+  const join=async()=>{const r=await reg;const k=Uint8Array.from(atob(PUSH.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});await tell('POST',s.endpoint);store.set('push',s.endpoint)};
+  const state=()=>Notification.permission==='denied'?'ng':store.get('push')?'on':'off';
+  if(can){
+    $('toShirase').hidden=false;paint(state());
+    $('toShirase').addEventListener('click',()=>{paint(state());show('shirase')});
+    $('shBtn').addEventListener('click',async()=>{
+      $('shBtn').disabled=true;
+      if(store.get('push')){
+        try{const s=await getSub();if(s){await tell('DELETE',s.endpoint);await s.unsubscribe()}store.set('push','');paint('off','お知らせを、とめました。')}
+        catch{paint('on','うまくとめられませんでした。<br>つながるところで、もう一度押してください。')}
+        return}
+      try{
+        if(await Notification.requestPermission()!=='granted'){paint(state());return}
+        await(await caches.open('shirase')).put('hajime',new Response(String(Date.now())));
+        await join();paint('on')}
+      catch{paint('off','うまくつながりませんでした。<br>少しおいて、もう一度押してください。')}
+    });
+    // 宛先はときどき変わるので、ひらいたときに新しいものへ直しておく
+    if(store.get('push')&&Notification.permission==='granted')getSub().then(s=>{if(!s||s.endpoint!==store.get('push'))return join()}).catch(()=>{});
+  }
+}
 }
 </script>
 </body>
