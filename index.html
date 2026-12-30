@@ -67,7 +67,8 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
     <div class="hint" id="hint">&nbsp;</div>
     <div class="small" id="sub">&nbsp;</div>
   </div>
-  <button class="link" id="toDrawer">これまでの便り</button>
+  <button class="link" id="toDrawer" hidden>これまでの便り</button>
+  <button class="link" id="toBd">お誕生日の設定</button>
 </section>
 
 <section class="scr" id="letter">
@@ -92,8 +93,7 @@ button:focus-visible,.env:focus-visible{outline:2px solid var(--sky);outline-off
   <div class="name">これまでの便り</div>
   <div class="drw" id="drw"></div>
   <p class="small" id="empty" hidden style="margin-top:28px">まだ、しまわれた便りはありません。</p>
-  <p class="small" style="margin-top:auto;padding-top:24px;text-align:center">流れていかないように、<br>届いた便りは引き出しにしまわれます。</p>
-  <button class="link" id="toBd">お誕生日の設定</button>
+  <p class="small" style="margin-top:auto;padding-top:24px;text-align:center">流れていかないように、<br>届いた便りは一年のあいだ、引き出しにしまわれます。</p>
   <button class="link" id="back2">郵便受けにもどる</button>
 </section>
 
@@ -144,12 +144,12 @@ const loadBd=()=>{bdOn=location.hash==='#bday'||bdToday();if(!bdOn){bdl=null;ret
 fetch('letters.json',{cache:'no-store'}).then(r=>r.json()).then(all=>loadBd().then(()=>all)).then(all=>{
   const list=all.filter(l=>l.date<=today).sort((a,b)=>a.date<b.date?1:-1);
   const next=all.filter(l=>l.date>today).sort((a,b)=>a.date<b.date?-1:1)[0];
-  cur=list[0]||null;past=list.slice(1);
+  cur=list[0]||null;past=list.slice(1,24); // 今の便りとあわせて一年分（二十四通）
   upcoming=next||null;
   if(cur&&next)cur.until=prevDay(next.date);
   if(next)$('nextWhen').textContent=`${md(next.date)}${next.when?`、${next.when}の日`:''}に`;
   $('drw').innerHTML=past.map((l,i)=>`<div><button data-i="${i}" aria-label="${md(l.date)}の便り">${l.img?`<img src="${encodeURI(l.img)}" alt="" loading="lazy">`:''}</button><small></small></div>`).join('');
-  $('empty').hidden=!!past.length;
+  $('empty').hidden=!!past.length;$('toDrawer').hidden=!past.length;
   $('drw').querySelectorAll('small').forEach((s,i)=>s.textContent=past[i].when||md(past[i].date));
   paintHome();
 }).catch(()=>{$('hint').textContent='便りを受け取れませんでした';$('sub').textContent='つながるところで、もう一度ひらいてください'});
