@@ -10,6 +10,10 @@ preview_urls = false
 binding = "TODOKE"
 id = "c4b5d484d8964c4eb8cf3c4a721e56e8"
 
-# 毎朝8時から8時55分まで（日本時間）、5分おきに少しずつ送る。節気でない日は何もしない
+# 毎朝8時から8時57分まで（日本時間）、3分おきに少しずつ送る。節気でない日は何もしない
 [triggers]
-crons = ["*/5 23 * * *"]
+crons = ["*/3 23 * * *"]
+
+# 送れたかどうかの記録（宛先のサービス名と結果だけ）
+[observability]
+enabled = true
